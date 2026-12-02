@@ -45,6 +45,7 @@ Welche Werte ein Item für `val` liefert, steht in [CMD.md](CMD.md) beim jeweili
 | `GET /` | HTML | Startseite mit Links, Eingabefeld für Befehle und Buttons zum Anlegen von Pins. |
 | `GET /generate_204` | HTML | Wie `/`, für Captive-Portal-Erkennung (Android). |
 | `GET /info` | JSON | `name`, `mac`, `features`, `chip`, `success`. |
+| `GET /sys/info` | JSON | Nur ESP32: `name`, `chipid`, `mac`, `chip_model`, `chip_revision`, `cores`, `cpu_mhz`, `sdk`, `flash_size`, `flash_speed`, `sketch_size`, `sketch_free`, `sketch_md5`, `heap_size`, `heap_free`, `heap_min_free`, `psram_size`, `uptime`, `reset_reason`, `build`. `build` setzt der Sketch mit `ws_set_build(__DATE__ " " __TIME__)`, sonst Build-Zeit von nxmc. |
 | `GET /nxname` | Text | Gerätename. |
 | `POST /nxname` | JSON `{}` | Speichert den Gerätenamen (Wert des Formular-Parameters) im Flash, nur ESP32. Wirkt nach Neustart, wie `set_name`. |
 | `GET /nxfeatures` | JSON | Liste der Features, z.B. `["nxesp","nxmc"]`; Sketches können mit `ws_feature_add()` ergänzen. |

@@ -391,6 +391,72 @@ String features() {
     return "[" + feature_str + "]";
 }
 
+#ifdef ESP32
+static const char* sysinfo_build = __DATE__ " " __TIME__;
+
+void ws_set_build(const char* build) {
+    sysinfo_build = build;
+}
+
+static const char* reset_reason_name(esp_reset_reason_t reason) {
+    switch (reason) {
+        case ESP_RST_POWERON: return "poweron";
+        case ESP_RST_EXT: return "external";
+        case ESP_RST_SW: return "software";
+        case ESP_RST_PANIC: return "panic";
+        case ESP_RST_INT_WDT: return "int_wdt";
+        case ESP_RST_TASK_WDT: return "task_wdt";
+        case ESP_RST_WDT: return "wdt";
+        case ESP_RST_DEEPSLEEP: return "deepsleep";
+        case ESP_RST_BROWNOUT: return "brownout";
+        case ESP_RST_SDIO: return "sdio";
+        default: return "unknown";
+    }
+}
+
+static String json_str(const String& value) {
+    String out = "\"";
+    for (size_t i = 0; i < value.length(); i++) {
+        char c = value[i];
+        if (c == '"' || c == '\\') { out += '\\'; out += c; }
+        else if ((uint8_t)c < 0x20) { char buf[7]; snprintf(buf, sizeof(buf), "\\u%04x", c); out += buf; }
+        else out += c;
+    }
+    return out + "\"";
+}
+
+// GET /sys/info: Chip, Flash, Heap, Reset-Grund, Build (JSON)
+void page_sys_info(AsyncWebServerRequest *request) {
+    last_request = millis();
+    uint64_t mac = ESP.getEfuseMac();  // Basis-MAC aus dem eFuse, wie "esptool chip_id" sie liefert
+    char chipId[13];
+    snprintf(chipId, sizeof(chipId), "%04x%08x", (uint16_t)(mac >> 32), (uint32_t)mac);
+    AsyncResponseStream *response = request->beginResponseStream("application/json");
+    response->print("{\"name\":"); response->print(json_str(nx_name()));
+    response->printf(",\"chipid\":\"%s\"", chipId);
+    response->print(",\"mac\":"); response->print(json_str(WiFi.macAddress()));
+    response->print(",\"chip_model\":"); response->print(json_str(ESP.getChipModel()));
+    response->printf(",\"chip_revision\":%u", (unsigned)ESP.getChipRevision());
+    response->printf(",\"cores\":%u", (unsigned)ESP.getChipCores());
+    response->printf(",\"cpu_mhz\":%u", (unsigned)ESP.getCpuFreqMHz());
+    response->print(",\"sdk\":"); response->print(json_str(ESP.getSdkVersion()));
+    response->printf(",\"flash_size\":%u", (unsigned)ESP.getFlashChipSize());
+    response->printf(",\"flash_speed\":%u", (unsigned)ESP.getFlashChipSpeed());
+    response->printf(",\"sketch_size\":%u", (unsigned)ESP.getSketchSize());
+    response->printf(",\"sketch_free\":%u", (unsigned)ESP.getFreeSketchSpace());
+    response->print(",\"sketch_md5\":"); response->print(json_str(ESP.getSketchMD5()));
+    response->printf(",\"heap_size\":%u", (unsigned)ESP.getHeapSize());
+    response->printf(",\"heap_free\":%u", (unsigned)ESP.getFreeHeap());
+    response->printf(",\"heap_min_free\":%u", (unsigned)ESP.getMinFreeHeap());
+    response->printf(",\"psram_size\":%u", (unsigned)ESP.getPsramSize());
+    response->printf(",\"uptime\":%lu", (unsigned long)millis());
+    response->printf(",\"reset_reason\":\"%s\"", reset_reason_name(esp_reset_reason()));
+    response->print(",\"build\":"); response->print(json_str(sysinfo_build));
+    response->print("}");
+    request->send(response);
+}
+#endif
+
 void page_info(AsyncWebServerRequest *request) {
     last_request = millis();
     AsyncResponseStream *response = request->beginResponseStream("application/json");
@@ -507,6 +573,9 @@ AsyncWebServer* webserver_start() {
     serverAsync.on("/nxname", HTTP_POST, [](AsyncWebServerRequest *request){ page_name_post(request); });
     serverAsync.on("/names", HTTP_GET, [](AsyncWebServerRequest *request){ page_names(request); });
     serverAsync.on("/info", HTTP_GET, [](AsyncWebServerRequest *request){ page_info(request); });
+    #ifdef ESP32
+    serverAsync.on("/sys/info", HTTP_GET, [](AsyncWebServerRequest *request){ page_sys_info(request); });
+    #endif
     serverAsync.on("/script", HTTP_POST, [](AsyncWebServerRequest *request){ page_script_post(request); });
     serverAsync.on("/script", HTTP_GET, [](AsyncWebServerRequest *request){ page_script(request); });
     serverAsync.onNotFound(notFound);
