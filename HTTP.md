@@ -45,9 +45,9 @@ Welche Werte ein Item für `val` liefert, steht in [CMD.md](CMD.md) beim jeweili
 | `GET /` | HTML | Startseite mit Links, Eingabefeld für Befehle und Buttons zum Anlegen von Pins. |
 | `GET /generate_204` | HTML | Wie `/`, für Captive-Portal-Erkennung (Android). |
 | `GET /info` | JSON | `name`, `mac`, `features`, `chip`, `success`. |
-| `GET /name` | Text | Gerätename. |
-| `POST /name` | JSON `{}` | Speichert den Gerätenamen (Wert des Formular-Parameters) im Flash, nur ESP32. Wirkt nach Neustart, wie `set_name`. |
-| `GET /features` | JSON | Liste der Features, z.B. `["nxesp","nxmc"]`; Sketches können mit `ws_feature_add()` ergänzen. |
+| `GET /nxname` | Text | Gerätename. |
+| `POST /nxname` | JSON `{}` | Speichert den Gerätenamen (Wert des Formular-Parameters) im Flash, nur ESP32. Wirkt nach Neustart, wie `set_name`. |
+| `GET /nxfeatures` | JSON | Liste der Features, z.B. `["nxesp","nxmc"]`; Sketches können mit `ws_feature_add()` ergänzen. |
 | `GET /status` | Text | Zurzeit nur `ok`. |
 | `GET /uptime` | Text | Millisekunden seit dem Start. |
 | `GET /time` | HTML | Aktuelle Uhrzeit (nur ESP32). |
@@ -73,5 +73,5 @@ Das Script wird beim Start mit `nx_script()` ausgeführt, ein Befehl pro Zeile
 
 ## Bekannte Probleme
 
-- `POST /name` und `POST /script` speichern den Wert des *letzten* Parameters,
+- `POST /nxname` und `POST /script` speichern den Wert des *letzten* Parameters,
   der Parametername ist egal.
