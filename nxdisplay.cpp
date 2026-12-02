@@ -67,7 +67,7 @@ class DisplayItem : public Item {
         return this->item_name + "_" + this->value_name;
     }
     virtual void page(Print* out, String param) override {
-        out->print("NxDisplay");
+        out->print(F("NxDisplay"));
     }
     virtual String val(String name) override {
       if (name.equals("type")) {
@@ -127,7 +127,7 @@ class NxDisplay : public Item {
         return "nxdisplay";
     }
     virtual void page(Print* out, String param) override {
-        out->print("NxDisplay");
+        out->print(F("NxDisplay"));
     }
     virtual String val(String name) override {
         return "";

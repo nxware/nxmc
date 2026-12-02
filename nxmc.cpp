@@ -75,7 +75,7 @@ bool Item::cmd(String args[]) {
   return false;
 }
 void Item::page(Print* out, String param) {
-  out->println("Item");
+  out->println(F("Item"));
 }
 void Item::pageDetail(Print* out) {}
 String Item::val(String name) {
@@ -85,7 +85,7 @@ void Item::serial_print() {}
 
 
 String exec_button(String cmd, String title) {
-    return "<form action='/cmd' method='GET'><input type='hidden' name='redirect' value='1' /><input name='cmd' type='hidden' value='"+cmd+"' /><input type='submit' value='"+title+"' /></form>";
+    return String(F("<form action='/cmd' method='GET'><input type='hidden' name='redirect' value='1' /><input name='cmd' type='hidden' value='")) + cmd + F("' /><input type='submit' value='") + title + F("' /></form>");
 }
 
 Pin::Pin(int pin, String dir, String* _name) {
@@ -130,22 +130,22 @@ String Pin::type() {
 }
 void Pin::setupPinMode(int mode) {
   #ifdef NX_NATIVE
-    Serial.print("pinMode ");
+    Serial.print(F("pinMode "));
     Serial.print(this->pin);
-    Serial.print(" ");
+    Serial.print(F(" "));
     Serial.print(mode);
-    Serial.println(" ;");
+    Serial.println(F(" ;"));
   #else
     pinMode(this->pin, mode);
   #endif
 }
 void Pin::writeDigital(int val) {
   #ifdef NX_NATIVE
-    Serial.print("digitalWrite ");
+    Serial.print(F("digitalWrite "));
     Serial.print(this->pin);
-    Serial.print(" ");
+    Serial.print(F(" "));
     Serial.print(val);
-    Serial.println(" ;");
+    Serial.println(F(" ;"));
   #else
   digitalWrite(this->pin, val);
   #endif
@@ -202,46 +202,46 @@ String Pin::val(String name) {
 
 void Pin::page(Print* out, String param) {
   out->print(this->name());
-  out->print("Pin: ");
+  out->print(F("Pin: "));
   out->print(this->pin);
-  out->print(" Mode: ");
+  out->print(F(" Mode: "));
   out->print(this->mode);
-  out->print(" Value: ");
+  out->print(F(" Value: "));
   out->print(this->value);
-  out->print(" Comment: ");
+  out->print(F(" Comment: "));
   out->print(this->comment);
-  out->print("<div>");
+  out->print(F("<div>"));
   out->print(exec_button(this->name()+" 1", "Ein"));
   out->print(exec_button(this->name()+" 0", "Aus"));
   out->print(exec_button(this->name()+" pulse", "Pulse"));
-  out->print("</div>");
+  out->print(F("</div>"));
 }
 void Pin::pageDetail(Print* out)  {
-  out->print("Pin: ");
+  out->print(F("Pin: "));
   out->print(this->pin);
-  out->print("<br />Mode: ");
+  out->print(F("<br />Mode: "));
   out->print(this->mode);
-  out->print("<br />Value: ");
+  out->print(F("<br />Value: "));
   out->print(this->value);
-  out->print("<br />Flags: ");
+  out->print(F("<br />Flags: "));
   if (this->value == 0) {
-    out->print("gpio_is_low");
+    out->print(F("gpio_is_low"));
   } else {
-    out->print("gpio_is_high");
+    out->print(F("gpio_is_high"));
   }
-  out->print("<div>");
+  out->print(F("<div>"));
   out->print(exec_button(this->name()+" 1", "Ein"));
   out->print(exec_button(this->name()+" 0", "Aus"));
   out->print(exec_button(this->name()+" pulse", "Pulse"));
-  out->print("</div>");
+  out->print(F("</div>"));
 }
 void Pin::serial_print() {
   if (this->mode.equals("in")) {
-    Serial.print("?name=");
+    Serial.print(F("?name="));
     Serial.print(this->_name);
-    Serial.print("&kind=in&value=");
+    Serial.print(F("&kind=in&value="));
     Serial.print(this->value);
-    Serial.print("&system=");
+    Serial.print(F("&system="));
     Serial.println(nx_name());
   }
 }
@@ -286,11 +286,11 @@ String HotPin::val(String name) {
   return "";
 }
 void HotPin::page(Print* out, String param)  {
-  out->print("Pin: ");
+  out->print(F("Pin: "));
   out->print(this->pin);
-  out->print("Value: ");
+  out->print(F("Value: "));
   out->print(this->value);
-  out->print("Last Trigger: ");
+  out->print(F("Last Trigger: "));
   out->print(since(this->lasttrigger));
 }
 void HotPin::pageDetail(Print* out)  {
@@ -343,25 +343,25 @@ String AnalogPin::val(String name) {
 }
 void AnalogPin::page(Print* out, String param) {
   out->print(this->name());
-  out->print("Pin: ");
+  out->print(F("Pin: "));
   out->print(this->pin);
-  out->print(" Value: ");
+  out->print(F(" Value: "));
   out->print(this->value);
-  out->print(" Comment: ");
+  out->print(F(" Comment: "));
   out->print(this->comment);
 }
 void AnalogPin::pageDetail(Print* out)  {
-  out->print("Pin: ");
+  out->print(F("Pin: "));
   out->print(this->pin);
-  out->print("<br />Value: ");
+  out->print(F("<br />Value: "));
   out->print(this->value);
 }
 void AnalogPin::serial_print() {
-  Serial.print("?name=");
+  Serial.print(F("?name="));
   Serial.print(this->_name);
-  Serial.print("&kind=a&value=");
+  Serial.print(F("&kind=a&value="));
   Serial.print(this->value);
-  Serial.print("&system=");
+  Serial.print(F("&system="));
   Serial.println(nx_name());
 }
 
@@ -394,7 +394,7 @@ class PrintVal : public Item {
         return item_name + "_" + val_name;
     }
     virtual void page(Print* out, String param) override {
-        out->print("PrintVal");
+        out->print(F("PrintVal"));
     }
     virtual String val(String name) override {
         return "";
@@ -421,7 +421,7 @@ class NxAlias : public Item {
         return this->_name;
     }
     virtual void page(Print* out, String param) override {
-        out->print("NxAlias");
+        out->print(F("NxAlias"));
     }
     virtual String val(String name) override {
         Item* item = item_get(this->_to_name);
@@ -450,7 +450,7 @@ class NxCmds : public Item {
         return "NxCmds";
     }
     virtual void page(Print* out, String param) override {
-        out->print("NxCmds");
+        out->print(F("NxCmds"));
     }
     virtual String val(String name) override {
         return "val";
@@ -502,7 +502,7 @@ class NxCmds : public Item {
           return true; // fuer ein anderes Geraet: ignorieren
         }
         if (this->rs485_pin!=-1) digitalWrite(this->rs485_pin, 1);
-        Serial.print("ack ");
+        Serial.print(F("ack "));
         Serial.println(args[2]);
         Serial.flush();
         args++; args++;args++;
@@ -511,7 +511,7 @@ class NxCmds : public Item {
         return true;
       } else if (args[0].equals("ack")) {
         if (this->rs485_pin!=-1) digitalWrite(this->rs485_pin, 1);
-        Serial.print("ack ");
+        Serial.print(F("ack "));
         Serial.println(args[1]);
         Serial.flush();
         args++; args++;

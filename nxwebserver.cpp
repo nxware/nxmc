@@ -15,7 +15,6 @@
   #include <ESPAsyncWebServer.h>
   #include <ESP8266WiFi.h>
   #include <ESPAsyncTCP.h>
-  #include <esp_wifi.h>
 #else
   #include <AsyncWebServer_RP2040W.h>
 #endif
@@ -67,13 +66,13 @@ void pages_response_async(const char* str) {
 void page_scan_async(AsyncWebServerRequest *request) {  // https://arduino-esp8266.readthedocs.io/en/latest/esp8266wifi/scan-examples.html
     // funktioniert da man das wlan trennen muss
     AsyncResponseStream *response = request->beginResponseStream("text/plain");
-    response->println("Wifi Scan");
+    response->println(F("Wifi Scan"));
     #ifdef ESP8266
     int n = WiFi.scanNetworks(false, true);
     if(n >= 0) {
-        response->printf("%d network(s) found\n", n);
+        response->printf_P(PSTR("%d network(s) found\n"), n);
         for (int i = 0; i < n; i++) {
-            response->printf("%d: %s, Ch:%d (%ddBm) %s\n", i+1, WiFi.SSID(i).c_str(), WiFi.channel(i), WiFi.RSSI(i), WiFi.encryptionType(i) == ENC_TYPE_NONE ? "open" : "");
+            response->printf_P(PSTR("%d: %s, Ch:%d (%ddBm) %s\n"), i+1, WiFi.SSID(i).c_str(), WiFi.channel(i), WiFi.RSSI(i), WiFi.encryptionType(i) == ENC_TYPE_NONE ? "open" : "");
         }
         WiFi.scanDelete();
     }
@@ -95,26 +94,26 @@ void page_ips_async(AsyncWebServerRequest *request) {
   #ifdef ESP8266
   number_client= wifi_softap_get_station_num(); // Count of stations which are connected to ESP8266 soft-AP
   stat_info = wifi_softap_get_station_info();
-  response->print("Client-Count= ");
+  response->print(F("Client-Count= "));
   response->println(number_client);
   while (stat_info != NULL) {
     IPaddress = &stat_info->ip;
     address = IPaddress->addr;
-    response->print("ClientId=  ");
+    response->print(F("ClientId=  "));
     response->print(i);
-    response->print("; IP= ");
+    response->print(F("; IP= "));
     response->print((address));
-    response->print("; MAC= ");
+    response->print(F("; MAC= "));
     response->print(stat_info->bssid[0],HEX);
-    response->print(":");
+    response->print(F(":"));
     response->print(stat_info->bssid[1],HEX);
-    response->print(":");
+    response->print(F(":"));
     response->print(stat_info->bssid[2],HEX);
-    response->print(":");
+    response->print(F(":"));
     response->print(stat_info->bssid[3],HEX);
-    response->print(":");
+    response->print(F(":"));
     response->print(stat_info->bssid[4],HEX);
-    response->print(":");
+    response->print(F(":"));
     response->print(stat_info->bssid[5],HEX);
     stat_info = STAILQ_NEXT(stat_info, next);
     i++;
@@ -130,17 +129,17 @@ void page_items(AsyncWebServerRequest *request) {
     requestAsync = request;
     AsyncResponseStream *response = request->beginResponseStream("text/html");
     while (item != NULL) {
-        response->print("<div class=\"nxitem\"><div style='font-size: 120%;' class='item_name'>");
+        response->print(F("<div class=\"nxitem\"><div style='font-size: 120%;' class='item_name'>"));
         response->print(item->name());
-        if (item->isActive()) { response->print(" (active)"); }
+        if (item->isActive()) { response->print(F(" (active)")); }
         // TODO /item?name=pin26
-        response->print("</div>\n");
+        response->print(F("</div>\n"));
         String param = "";
         if (request->hasParam(item->name())) {
             param = request->getParam(item->name())->value();
         }
         item->page(response, param);
-        response->print("</div>");
+        response->print(F("</div>"));
         item = item->__next;
     }
     request->send(response);
@@ -152,10 +151,10 @@ void page_item(AsyncWebServerRequest *request) {
     requestAsync = request;
     AsyncResponseStream *response = request->beginResponseStream("text/html");
     if (item != NULL) {
-        response->println("Item");
+        response->println(F("Item"));
         item->pageDetail(response);
     } else  {
-        response->println("Error: Item not found.");
+        response->println(F("Error: Item not found."));
     }
     request->send(response);
 }
@@ -249,24 +248,24 @@ void page_status_async(AsyncWebServerRequest *request) {
     response->println(pin);
     //response->print("portOutputRegister: ");
     //response->println((int)out, HEX);
-    response->print("portOutputRegisterBin: ");
+    response->print(F("portOutputRegisterBin: "));
     response->println((int)out, 2);
-    response->print("portOutputRegisterMaskBin: ");
+    response->print(F("portOutputRegisterMaskBin: "));
     response->println((int)GPC12    , 2);
     }*/
     #ifdef ESP8266
-    /*response->print("GPC12: ");
+    /*response->print(F("GPC12: "));
     response->println((int)GPC12    , 2);
-    response->print("GPF12  : ");
+    response->print(F("GPF12  : "));
     response->println((int)GPF12      , 2);
-    response->print("GPC13: ");
+    response->print(F("GPC13: "));
     response->println((int)GPC13    , 2);
-    response->print("GPF13  : ");
+    response->print(F("GPF13  : "));
     response->println((int)GPF13      , 2);
                                                 //               GPIO12
-    response->print("GPO  (GPIO_OUT R/W (Output Level)): "); // 11000000000001
+    response->print(F("GPO  (GPIO_OUT R/W (Output Level)): ")); // 11000000000001
     response->println((int)GPO      , 2);                    //              GPIO0
-    response->print("GPOS  (GPIO_OUT_SET WO): ");
+    response->print(F("GPOS  (GPIO_OUT_SET WO): "));
     response->println((int)GPOS      , 2); */
     #endif
 
@@ -279,7 +278,7 @@ void page_status_async(AsyncWebServerRequest *request) {
     //#define GPIES  ESP8266_REG(0x320) //GPIO_STATUS_SET WO
     //#define GPIEC  ESP8266_REG(0x324) //GPIO_STATUS_CLR WO
 
-   response->print("ok"); 
+   response->print(F("ok")); 
    request->send(response);
 }
 
@@ -302,10 +301,10 @@ void page_time_async(AsyncWebServerRequest *request) {
     last_request = millis();
     AsyncResponseStream *response = request->beginResponseStream("text/html");
     #ifdef ESP32
-    response->println("Time: ");
+    response->println(F("Time: "));
     struct tm timeinfo;
     if(!getLocalTime(&timeinfo)){
-      response->println("Faild to get time");
+      response->println(F("Faild to get time"));
     } else {
       response->println(&timeinfo, "%A, %B %d %Y %H:%M:%S zone %Z %z ");
     }
@@ -314,69 +313,69 @@ void page_time_async(AsyncWebServerRequest *request) {
 }
 
 String setup_button(String cmd, String title) {
-    return "<form action='cmd'><input type='hidden' name='redirect' value='1' /><input name='cmd' type='hidden' value='"+cmd+"' /><input type='submit' value='"+title+"' /></form>";
+    return String(F("<form action='cmd'><input type='hidden' name='redirect' value='1' /><input name='cmd' type='hidden' value='")) + cmd + F("' /><input type='submit' value='") + title + F("' /></form>");
 }
 
 void page_index_async(AsyncWebServerRequest *request) {
     last_request = millis();
     //request->send(200, "text/plain", NX_VERSION);
     AsyncResponseStream *response = request->beginResponseStream("text/html");
-    response->println("<html>");
-    response->println("<head>");
-    response->println("<style>");
-    response->println(" body { font-family: sans-serif; background-color: #aaa;}");
-    response->println(" #main { width: 900px; margin: auto; padding: 5px; border: 1px #000 solid; background-color: #eee;}");
-    response->println("</style>");
-    response->println("</head>");
-    response->println("<body>");
-    response->println("<div id='main'>");
-    response->print("<h1>NxESP: ");
+    response->println(F("<html>"));
+    response->println(F("<head>"));
+    response->println(F("<style>"));
+    response->println(F(" body { font-family: sans-serif; background-color: #aaa;}"));
+    response->println(F(" #main { width: 900px; margin: auto; padding: 5px; border: 1px #000 solid; background-color: #eee;}"));
+    response->println(F("</style>"));
+    response->println(F("</head>"));
+    response->println(F("<body>"));
+    response->println(F("<div id='main'>"));
+    response->print(F("<h1>NxESP: "));
     response->print(nx_name());
-    response->println("</h1>");
-    response->print("<h2>");
+    response->println(F("</h1>"));
+    response->print(F("<h2>"));
     //response->println(NX_VERSION);
-    response->println("</h2>");
+    response->println(F("</h2>"));
     #ifdef NX_CO2
     response->print(co2_get_percent());
-    response->print("%");
+    response->print(F("%"));
     #endif
-    response->println("<ul>");
-    response->println("<li><a href='status'>Status</a></li>");
-    response->println("<li><a href='uptime'>Uptime</a></li>");
-    response->println("<li><a href='rssi'>RSSI</a></li>");
-    response->println("<li><a href='items'>Items</a></li>");
-    response->println("</ul>");
+    response->println(F("<ul>"));
+    response->println(F("<li><a href='status'>Status</a></li>"));
+    response->println(F("<li><a href='uptime'>Uptime</a></li>"));
+    response->println(F("<li><a href='rssi'>RSSI</a></li>"));
+    response->println(F("<li><a href='items'>Items</a></li>"));
+    response->println(F("</ul>"));
     //part_pins(request, response);
-    response->println("<form action='cmd'><input type='hidden' name='redirect' value='1' /><input name='cmd' type='text' /><input type='submit' value='exec' />");
-    response->println("</form>");
+    response->println(F("<form action='cmd'><input type='hidden' name='redirect' value='1' /><input name='cmd' type='text' /><input type='submit' value='exec' />"));
+    response->println(F("</form>"));
 
     #ifdef WEMOS_D1
-    response->println("Wemos D1");
-    response->println(setup_button("gpio init_out 14", "Init S1/14 Out"));
-    response->println(setup_button("gpio init_out 2", "Init S2/2 Out"));
-    response->println(setup_button("gpio init_out 12", "Init S3/12 Out"));
-    response->println(setup_button("gpio init_out 13", "Init S4/13 Out"));
-    response->println(setup_button("gpio init_out 0", "Init S5/0 Out"));
-    response->println(setup_button("gpio init_out 16", "Init S6/16 Out"));
-    response->println(setup_button("gpio init_out 19", "Init S7/19 Out"));
-    response->println(setup_button("gpio init_out 15", "Init S8/15 Out"));
+    response->println(F("Wemos D1"));
+    response->println(setup_button(F("gpio init_out 14"), F("Init S1/14 Out")));
+    response->println(setup_button(F("gpio init_out 2"), F("Init S2/2 Out")));
+    response->println(setup_button(F("gpio init_out 12"), F("Init S3/12 Out")));
+    response->println(setup_button(F("gpio init_out 13"), F("Init S4/13 Out")));
+    response->println(setup_button(F("gpio init_out 0"), F("Init S5/0 Out")));
+    response->println(setup_button(F("gpio init_out 16"), F("Init S6/16 Out")));
+    response->println(setup_button(F("gpio init_out 19"), F("Init S7/19 Out")));
+    response->println(setup_button(F("gpio init_out 15"), F("Init S8/15 Out")));
     #endif
     #ifdef ESP32
-    response->println("ESP32");
-    response->println(setup_button("gpio init_out 2", "Init Int LED Out"));
-    response->println(setup_button("gpio init_out 26", "Init S1/26 Out"));
-    response->println(setup_button("gpio init_out 18", "Init S2/18 Out"));
-    response->println(setup_button("gpio init_out 19", "Init S3/19 Out"));
-    response->println(setup_button("gpio init_out 23", "Init S4/23 Out"));
-    response->println(setup_button("gpio init_out 5", "Init S5/5 Out"));
-    response->println(setup_button("gpio init_out 27", "Init S6/27 Out"));
-    response->println(setup_button("gpio init_out 25", "Init S7/25 Out"));
-    response->println(setup_button("gpio init_out 32", "Init S8/32 Out"));
+    response->println(F("ESP32"));
+    response->println(setup_button(F("gpio init_out 2"), F("Init Int LED Out")));
+    response->println(setup_button(F("gpio init_out 26"), F("Init S1/26 Out")));
+    response->println(setup_button(F("gpio init_out 18"), F("Init S2/18 Out")));
+    response->println(setup_button(F("gpio init_out 19"), F("Init S3/19 Out")));
+    response->println(setup_button(F("gpio init_out 23"), F("Init S4/23 Out")));
+    response->println(setup_button(F("gpio init_out 5"), F("Init S5/5 Out")));
+    response->println(setup_button(F("gpio init_out 27"), F("Init S6/27 Out")));
+    response->println(setup_button(F("gpio init_out 25"), F("Init S7/25 Out")));
+    response->println(setup_button(F("gpio init_out 32"), F("Init S8/32 Out")));
     #endif
     
-    response->println("</div>");
-    response->println("</body>");
-    response->println("</html>");
+    response->println(F("</div>"));
+    response->println(F("</body>"));
+    response->println(F("</html>"));
     request->send(response);
 }
 
@@ -391,13 +390,13 @@ String features() {
     return "[" + feature_str + "]";
 }
 
-#ifdef ESP32
 static const char* sysinfo_build = __DATE__ " " __TIME__;
 
 void ws_set_build(const char* build) {
     sysinfo_build = build;
 }
 
+#ifdef ESP32
 static const char* reset_reason_name(esp_reset_reason_t reason) {
     switch (reason) {
         case ESP_RST_POWERON: return "poweron";
@@ -432,27 +431,27 @@ void page_sys_info(AsyncWebServerRequest *request) {
     char chipId[13];
     snprintf(chipId, sizeof(chipId), "%04x%08x", (uint16_t)(mac >> 32), (uint32_t)mac);
     AsyncResponseStream *response = request->beginResponseStream("application/json");
-    response->print("{\"name\":"); response->print(json_str(nx_name()));
-    response->printf(",\"chipid\":\"%s\"", chipId);
-    response->print(",\"mac\":"); response->print(json_str(WiFi.macAddress()));
-    response->print(",\"chip_model\":"); response->print(json_str(ESP.getChipModel()));
-    response->printf(",\"chip_revision\":%u", (unsigned)ESP.getChipRevision());
-    response->printf(",\"cores\":%u", (unsigned)ESP.getChipCores());
-    response->printf(",\"cpu_mhz\":%u", (unsigned)ESP.getCpuFreqMHz());
-    response->print(",\"sdk\":"); response->print(json_str(ESP.getSdkVersion()));
-    response->printf(",\"flash_size\":%u", (unsigned)ESP.getFlashChipSize());
-    response->printf(",\"flash_speed\":%u", (unsigned)ESP.getFlashChipSpeed());
-    response->printf(",\"sketch_size\":%u", (unsigned)ESP.getSketchSize());
-    response->printf(",\"sketch_free\":%u", (unsigned)ESP.getFreeSketchSpace());
-    response->print(",\"sketch_md5\":"); response->print(json_str(ESP.getSketchMD5()));
-    response->printf(",\"heap_size\":%u", (unsigned)ESP.getHeapSize());
-    response->printf(",\"heap_free\":%u", (unsigned)ESP.getFreeHeap());
-    response->printf(",\"heap_min_free\":%u", (unsigned)ESP.getMinFreeHeap());
-    response->printf(",\"psram_size\":%u", (unsigned)ESP.getPsramSize());
-    response->printf(",\"uptime\":%lu", (unsigned long)millis());
-    response->printf(",\"reset_reason\":\"%s\"", reset_reason_name(esp_reset_reason()));
-    response->print(",\"build\":"); response->print(json_str(sysinfo_build));
-    response->print("}");
+    response->print(F("{\"name\":")); response->print(json_str(nx_name()));
+    response->printf_P(PSTR(",\"chipid\":\"%s\""), chipId);
+    response->print(F(",\"mac\":")); response->print(json_str(WiFi.macAddress()));
+    response->print(F(",\"chip_model\":")); response->print(json_str(ESP.getChipModel()));
+    response->printf_P(PSTR(",\"chip_revision\":%u"), (unsigned)ESP.getChipRevision());
+    response->printf_P(PSTR(",\"cores\":%u"), (unsigned)ESP.getChipCores());
+    response->printf_P(PSTR(",\"cpu_mhz\":%u"), (unsigned)ESP.getCpuFreqMHz());
+    response->print(F(",\"sdk\":")); response->print(json_str(ESP.getSdkVersion()));
+    response->printf_P(PSTR(",\"flash_size\":%u"), (unsigned)ESP.getFlashChipSize());
+    response->printf_P(PSTR(",\"flash_speed\":%u"), (unsigned)ESP.getFlashChipSpeed());
+    response->printf_P(PSTR(",\"sketch_size\":%u"), (unsigned)ESP.getSketchSize());
+    response->printf_P(PSTR(",\"sketch_free\":%u"), (unsigned)ESP.getFreeSketchSpace());
+    response->print(F(",\"sketch_md5\":")); response->print(json_str(ESP.getSketchMD5()));
+    response->printf_P(PSTR(",\"heap_size\":%u"), (unsigned)ESP.getHeapSize());
+    response->printf_P(PSTR(",\"heap_free\":%u"), (unsigned)ESP.getFreeHeap());
+    response->printf_P(PSTR(",\"heap_min_free\":%u"), (unsigned)ESP.getMinFreeHeap());
+    response->printf_P(PSTR(",\"psram_size\":%u"), (unsigned)ESP.getPsramSize());
+    response->printf_P(PSTR(",\"uptime\":%lu"), (unsigned long)millis());
+    response->printf_P(PSTR(",\"reset_reason\":\"%s\""), reset_reason_name(esp_reset_reason()));
+    response->print(F(",\"build\":")); response->print(json_str(sysinfo_build));
+    response->print(F("}"));
     request->send(response);
 }
 #endif
@@ -460,48 +459,55 @@ void page_sys_info(AsyncWebServerRequest *request) {
 void page_info(AsyncWebServerRequest *request) {
     last_request = millis();
     AsyncResponseStream *response = request->beginResponseStream("application/json");
-    response->println("{");
-    response->print(" \"name\": \""); 
+    response->println(F("{"));
+    response->print(F(" \"name\": \"")); 
     response->print(nx_name());
-    response->println("\",");
+    response->println(F("\","));
     uint8_t baseMac[6];
-    esp_err_t ret = esp_wifi_get_mac(WIFI_IF_STA, baseMac);
-    if (ret == ESP_OK) {
-        response->print(" \"mac\": \""); 
-        response->printf("%02x:%02x:%02x:%02x:%02x:%02x",  baseMac[0], baseMac[1], baseMac[2], baseMac[3], baseMac[4], baseMac[5]);
-        response->println("\",");
-    } 
-    response->print(" \"features\": ");
-    response->print(features());
-    response->println(",");
-    #if ESP32
-      response->println(" \"chip\": \"esp32\",");
+    #ifdef ESP32
+    bool macOk = esp_wifi_get_mac(WIFI_IF_STA, baseMac) == ESP_OK;
+    #else
+    WiFi.macAddress(baseMac);
+    bool macOk = true;
     #endif
-    response->print("\"success\": true");
-    response->println("}");
+    if (macOk) {
+        response->print(F(" \"mac\": \"")); 
+        response->printf_P(PSTR("%02x:%02x:%02x:%02x:%02x:%02x"),  baseMac[0], baseMac[1], baseMac[2], baseMac[3], baseMac[4], baseMac[5]);
+        response->println(F("\","));
+    } 
+    response->print(F(" \"features\": "));
+    response->print(features());
+    response->println(F(","));
+    #if defined(ESP32)
+      response->println(F(" \"chip\": \"esp32\","));
+    #elif defined(ESP8266)
+      response->println(F(" \"chip\": \"esp8266\","));
+    #endif
+    response->print(F("\"success\": true"));
+    response->println(F("}"));
     request->send(response);
 }
 
 void page_names(AsyncWebServerRequest *request) {
     last_request = millis();
     AsyncResponseStream *response = request->beginResponseStream("application/json");
-    response->println("[");
+    response->println(F("["));
     Item* root = item_get_root();
     if (root != NULL) {
         Item* current = root;
         while (true) {
-            response->print("\"");
+            response->print(F("\""));
             response->print(current->name());
-            response->print("\"");
+            response->print(F("\""));
             current = current->__next;
             if (current == NULL) {
                 break;
             } else {
-                response->println(", ");
+                response->println(F(", "));
             }
         }  
     }
-    response->println("]");
+    response->println(F("]"));
     request->send(response);
 }
 
@@ -519,7 +525,7 @@ void page_name_post(AsyncWebServerRequest *request) {
      w_preferences.end();
    #endif
    AsyncResponseStream *response = request->beginResponseStream("application/json");
-   response->println("{}");
+   response->println(F("{}"));
    request->send(response);
  }
 
@@ -537,7 +543,7 @@ void page_script_post(AsyncWebServerRequest *request) {
     w_preferences.end();
   #endif
   AsyncResponseStream *response = request->beginResponseStream("application/json");
-  response->println("{}");
+  response->println(F("{}"));
   request->send(response);
 }
 

@@ -19,10 +19,8 @@
 
 extern AsyncWebServer* webserver_start();
 extern void ws_feature_add(String feature_name);
-#ifdef ESP32
-/** Build-Zeitpunkt fuer GET /sys/info, z.B. ws_set_build(__DATE__ " " __TIME__) im Sketch. */
+/** Build-Zeitpunkt fuer GET /sys/info (nur ESP32), z.B. ws_set_build(__DATE__ " " __TIME__) im Sketch. */
 extern void ws_set_build(const char* build);
-#endif
 
 extern String setup_button(String cmd, String title);
 

@@ -87,22 +87,22 @@ String native_wget(String url) {
         }
         return result;
       } else {
-        Serial.print("Failed to skip response headers: ");
+        Serial.print(F("Failed to skip response headers: "));
         Serial.println(err);
         return "";
       }
     } else {
-      Serial.print("Getting response failed: ");
+      Serial.print(F("Getting response failed: "));
       Serial.println(err);
       return "";
     }
   } else {
-    Serial.print("Connect failed: ");
+    Serial.print(F("Connect failed: "));
     Serial.println(err);
     return "";
   }
   http.stop();
-  Serial.println("HTTP DONE");
+  Serial.println(F("HTTP DONE"));
 }
 #endif
 
@@ -152,7 +152,7 @@ void wifi_configure(String ssid, String pw) {
 boolean wlanConnect(String ssid, String password, boolean serial_output) {
     if (serial_output) {
         processCommand("rs485_start");
-        Serial.print("Connecting To ");
+        Serial.print(F("Connecting To "));
         Serial.println(ssid);
         processCommand("rs485_end");
     }
@@ -167,30 +167,30 @@ boolean wlanConnect(String ssid, String password, boolean serial_output) {
     //WL_CONNECTION_LOST  = 5,
     //WL_DISCONNECTED     = 6
     #ifdef NX_NATIVE
-    Serial.print("wlanConnect ");
+    Serial.print(F("wlanConnect "));
     #else
     WiFi.mode(WIFI_STA);
     //for(int i = 0; i < 3;i++) {
       int wifi_status = WiFi.begin(ssid, password); // #######################################################################
       if (wifi_status == WL_CONNECTED) {
         if (serial_output) {
-          Serial.print("Connected To ");Serial.println(ssid);
+          Serial.print(F("Connected To "));Serial.println(ssid);
         }
         return true;
       }
       delay(3000);
       if (serial_output) {
-        Serial.print("Wifi Status: ");Serial.println(wifi_status);
+        Serial.print(F("Wifi Status: "));Serial.println(wifi_status);
       }
       for(int j = 0; j < 3;j++) {
         int wifi_status_b = WiFi.status();
         if (serial_output) {
-            Serial.print("Wifi Status: ");Serial.println(wifi_status_b);
+            Serial.print(F("Wifi Status: "));Serial.println(wifi_status_b);
         }
         if (wifi_status_b == WL_CONNECTED) {
           if (serial_output) {
-            Serial.print("Connected To ");Serial.println(ssid);
-            Serial.print("IP: ");Serial.println(WiFi.localIP());
+            Serial.print(F("Connected To "));Serial.println(ssid);
+            Serial.print(F("IP: "));Serial.println(WiFi.localIP());
           }
           return true;
         }
@@ -297,7 +297,7 @@ class NxUDP : public Item {
         return "udp";
     }
     virtual void page(Print* out, String param) override {
-        out->print("UDP Port: 4242");
+        out->print(F("UDP Port: 4242"));
     }
     virtual bool cmd(String args[]) override {
       if (args[0].equals("udp")) { //
@@ -363,7 +363,7 @@ String WifiConnect::name() {
 }
 
 void WifiConnect::page(Print* out, String param) {
-    out->print("Wifi: ");
+    out->print(F("Wifi: "));
     out->print(ssid);
 }
 
@@ -404,7 +404,7 @@ class NxPull : public Item {
         return "nxpull";
     }
     virtual void page(Print* out, String param) override {
-        out->print("NxPull");
+        out->print(F("NxPull"));
        
     }
     virtual bool cmd(String args[]) override {
@@ -432,7 +432,7 @@ String NxWifi::name() {
     return "NxWifi";
 }
 void NxWifi::page(Print* out, String param) {
-    out->print("NxWifi");
+    out->print(F("NxWifi"));
 }
 String NxWifi::val(String name) {
     if (name.equals("status")) {
@@ -487,11 +487,11 @@ void wifi_ap_sta(String ap_ssid, String ap_pw, String other_ssid, String other_p
   WiFi.mode(WIFI_AP_STA);
   WiFi.begin(other_ssid, other_pw);
   Serial.print(WiFi.softAP(ap_ssid, ap_pw/*, 1 , 0 , 8*/) ? "AP Ready" : "AP Failed");
-  Serial.print("\nSensonetz Access Point IP Adresse ");
+  Serial.print(F("\nSensonetz Access Point IP Adresse "));
   Serial.println(WiFi.softAPIP()); // WiFi.localIP()
   while (WiFi.status() != WL_CONNECTED) {
     delay(500);
-    Serial.print(".");
+    Serial.print(F("."));
   }
   #endif
 }
@@ -524,11 +524,11 @@ void wifi_list() {
     for (int i = 0; i < n; i++) {
       //processResponse("%d: %s, Ch:%d (%ddBm) %s\n", i+1, WiFi.SSID(i).c_str(), WiFi.channel(i), WiFi.RSSI(i), WiFi.encryptionType(i) == ENC_TYPE_NONE ? "open" : "");
       Serial.print(WiFi.SSID(i).c_str());
-      Serial.print("   Channel: ");
+      Serial.print(F("   Channel: "));
       Serial.print(WiFi.channel(i));
-      Serial.print("   RSSI: ");
+      Serial.print(F("   RSSI: "));
       Serial.print(WiFi.RSSI(i));
-      Serial.print("   Enc: ");
+      Serial.print(F("   Enc: "));
       Serial.println(WiFi.encryptionType(i));
     }
     WiFi.scanDelete();
