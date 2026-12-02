@@ -7,13 +7,12 @@
 
 #include <nxmc.h>
 
-#ifdef ESP32
+#if defined(ESP32) || defined(ESP8266)
   #include <Preferences.h> // ESP8266 https://github.com/vshymanskyy/Preferences
-  #include <ArduinoJson.h>
   Preferences preferences;
 #endif
-#ifdef ESP8266
-  #include <Preferences.h> // ESP8266 https://github.com/vshymanskyy/Preferences
+#ifdef ESP32
+  #include <ArduinoJson.h>
 #endif
 
 
@@ -27,7 +26,7 @@ int since(int time) {
 String _name = "esp";
 
 void nx_init(String name, bool use_flash) {
-  #ifdef ESP32
+  #if defined(ESP32) || defined(ESP8266)
     if (use_flash) {
       preferences.begin("nx", false);
       _name = preferences.getString("name", name);
@@ -519,7 +518,7 @@ class NxCmds : public Item {
         if (this->rs485_pin!=-1) digitalWrite(this->rs485_pin, 0);
         return true;
       } else if (args[0].equals("set_name")) {
-        #ifdef ESP32
+        #if defined(ESP32) || defined(ESP8266)
         preferences.begin("nx", false);
         preferences.putString("name", args[1]);
         preferences.end();

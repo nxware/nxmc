@@ -15,6 +15,7 @@
   #include <ESPAsyncWebServer.h>
   #include <ESP8266WiFi.h>
   #include <ESPAsyncTCP.h>
+  #include <Preferences.h> // https://github.com/vshymanskyy/Preferences
 #else
   #include <AsyncWebServer_RP2040W.h>
 #endif
@@ -23,7 +24,7 @@
 
 #include "nxmc.h"
 
-#ifdef ESP32
+#if defined(ESP32) || defined(ESP8266)
 Preferences w_preferences;
 #endif
 
@@ -512,7 +513,7 @@ void page_names(AsyncWebServerRequest *request) {
 }
 
 void page_name_post(AsyncWebServerRequest *request) {
-    #ifdef ESP32
+    #if defined(ESP32) || defined(ESP8266)
      w_preferences.begin("nx", false);
      int params = request->params();
      for(int i=0;i<params;i++){
@@ -530,7 +531,7 @@ void page_name_post(AsyncWebServerRequest *request) {
  }
 
 void page_script_post(AsyncWebServerRequest *request) {
-   #ifdef ESP32
+   #if defined(ESP32) || defined(ESP8266)
     w_preferences.begin("nx", false);
     int params = request->params();
     for(int i=0;i<params;i++){
@@ -548,7 +549,7 @@ void page_script_post(AsyncWebServerRequest *request) {
 }
 
 void page_script(AsyncWebServerRequest *request) {
-   #ifdef ESP32
+   #if defined(ESP32) || defined(ESP8266)
     AsyncResponseStream *response = request->beginResponseStream("text/plain");
     w_preferences.begin("nx", false);
     response->println(w_preferences.getString("script", ""));
