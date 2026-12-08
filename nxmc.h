@@ -125,6 +125,10 @@ extern void processScript(String cmd, bool loop=false);
 extern void nx_println(String str);
 extern void nx_init(String name, bool use_flash);
 extern String nx_name();
+/** Meldet ein Feature der Firmware (z.B. "stepper"); doppelte werden ignoriert. */
+extern void nx_feature_add(String feature);
+/** Alle Features als JSON-Array, z.B. ["nxesp","nxmc","stepper"] (GET /nxfeatures, Befehl nxfeatures). */
+extern String nx_features();
 extern void items_loop(bool serial_print=false);
 extern boolean items_cmd(String args[]);
 extern Item* add_item(Item* item);

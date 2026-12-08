@@ -34,7 +34,6 @@ int last_request = 0;
 
 const char* PARAM_MESSAGE = "message";
 
-String feature_str = "\"nxesp\",\"nxmc\"";
 
 
 String request_param(String name) {
@@ -381,14 +380,11 @@ void page_index_async(AsyncWebServerRequest *request) {
 }
 
 void ws_feature_add(String feature_name) {
-    feature_str += ", \"" + feature_name + "\"";
+    nx_feature_add(feature_name);
 }
 
 String features() {
-    #ifdef ESP32
-
-    #endif
-    return "[" + feature_str + "]";
+    return nx_features();
 }
 
 static const char* sysinfo_build = __DATE__ " " __TIME__;

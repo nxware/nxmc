@@ -438,6 +438,20 @@ class NxAlias : public Item {
 };
 
 
+void processResponse(const char* str);
+
+static String nx_feature_list = "\"nxesp\",\"nxmc\"";
+
+void nx_feature_add(String feature) {
+  String quoted = "\"" + feature + "\"";
+  if (nx_feature_list.indexOf(quoted) >= 0) return;
+  nx_feature_list += "," + quoted;
+}
+
+String nx_features() {
+  return "[" + nx_feature_list + "]";
+}
+
 class NxCmds : public Item { 
   public:
     int rs485_pin = -1;
@@ -523,6 +537,12 @@ class NxCmds : public Item {
         preferences.putString("name", args[1]);
         preferences.end();
         #endif
+        return true;
+      } else if (args[0].equals("nxfeatures")) {
+        processResponse(nx_features().c_str());
+        return true;
+      } else if (args[0].equals("nxname")) {
+        processResponse(nx_name().c_str());
         return true;
       } else if (args[0].equals("print_val")) {
         add_item(new PrintVal(args[1], args[2], args[3].toInt()))->activate();

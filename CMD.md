@@ -26,6 +26,8 @@ Nimmt ihn keines an, wird `response Error: Unknown CMD.<cmd>` ausgelöst.
 
 | Befehl | Beschreibung |
 |---|---|
+| `nxfeatures` | Antwortet (`response`) mit den Features der Firmware als JSON-Array, z.B. `["nxesp","nxmc","stepper"]`, wie `GET /nxfeatures`. Gedacht für Verbindungen ohne HTTP, z.B. Bluetooth. Features meldet die Firmware mit `nx_feature_add()` bzw. `ws_feature_add()`. |
+| `nxname` | Antwortet (`response`) mit dem Gerätenamen, wie `GET /nxname`. |
 | `settime <unix>` | Setzt die Uhrzeit (Unix-Zeitstempel in Sekunden). |
 | `set_name <name>` | Speichert den Gerätenamen im Flash (nur ESP32, wirkt nach Neustart mit `nx_init(..., true)`). |
 | `n <name> <befehl...>` | Führt `<befehl...>` nur aus, wenn `<name>` der eigene Gerätename ist; sonst wird der Befehl still ignoriert. |
